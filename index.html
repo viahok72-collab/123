@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Анкета</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg-1: #090512;
+      --bg-2: #160b2b;
+      --card: #1b1230;
+      --border: #49316c;
+      --text: #f8f3ff;
+      --muted: #b7a5d2;
+      --accent: #a879ff;
+      --accent-2: #7442d8;
+      --accent-deep: #c5a5ff;
+      --danger: #ff7b9d;
+      --input-bg: #110b20;
+    }
+    body {
+      font-family: Roboto, sans-serif;
+      background:
+        radial-gradient(2900px circle at 15% 10%, rgba(128, 72, 220, .22), transparent 42%),
+        radial-gradient(2500px circle at 90% 85%, rgba(93, 45, 170, .20), transparent 45%),
+        linear-gradient(145deg, var(--bg-1) 0%, var(--bg-2) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow-x: hidden;
+    }
+
+    /* Левая верхняя размытая точка */
+    body::before {
+      content: "";
+      position: fixed;
+      top: -140px;
+      left: -120px;
+      width: 540px;
+      height: 540px;
+      border-radius: 50%;
+      background: rgba(129, 72, 220, 0.112);
+      filter: blur(130px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Правая нижняя размытая точка */
+    body::after {
+      content: "";
+      position: fixed;
+      right: -140px;
+      bottom: -140px;
+      width: 540px;
+      height: 540px;
+      border-radius: 50%;
+      background: rgba(93, 45, 170, 0.142);
+      filter: blur(140px);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 460px;
+      background: linear-gradient(160deg, rgba(35, 23, 58, .98), rgba(22, 14, 38, .98));
+      border: 1px solid rgba(167, 121, 255, .30);
+      border-radius: 26px;
+      padding: 38px 32px 32px;
+      backdrop-filter: blur(18px);
+      box-shadow:
+        0 24px 60px rgba(139,111,214,.18),
+        0 4px 14px rgba(139,111,214,.08);
+      animation: rise .5s cubic-bezier(.2,.8,.2,1) both;
+    }
+    @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--accent-deep);
+      background: rgba(183,148,246,.16);
+      border: 1px solid rgba(183,148,246,.35);
+      padding: 5px 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+    h1 { font-size: 24px; letter-spacing: -.02em; margin-bottom: 6px; color: var(--text); }
+    .sub { color: var(--muted); font-size: 14px; line-height: 1.55; margin-bottom: 26px; }
+    .field { margin-bottom: 16px; }
+    label { display: block; font-size: 13px; color: #d0c0e8; margin-bottom: 8px; font-weight: 500; }
+    input, select, textarea {
+      width: 100%;
+      background: rgba(12, 8, 22, .82);
+      border: 1px solid #493568;
+      border-radius: 13px;
+      padding: 13px 14px;
+      color: var(--text);
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s, background .2s;
+    }
+    input::placeholder, textarea::placeholder { color: #8977a7; }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(183,148,246,.28);
+      background: #25163d;
+    }
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 38px;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path fill='%238a7aa0' d='M6 8 0 0h12z'/></svg>");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+    }
+    textarea { min-height: 88px; resize: vertical; }
+    .error { color: var(--danger); font-size: 12px; margin-top: 6px; display: none; }
+    .error.show { display: block; }
+    button {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #fff;
+      font-family: inherit;
+      background: linear-gradient(115deg, #a879ff 0%, #7546d7 55%, #6035bd 100%);
+      cursor: pointer;
+      transition: transform .15s, box-shadow .2s, opacity .2s, filter .2s;
+      box-shadow: 0 10px 28px rgba(117, 70, 215, .28);
+      margin-top: 6px;
+    }
+    button:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 14px 30px rgba(183,148,246,.5); filter: brightness(1.03); }
+    button:active:not(:disabled) { transform: translateY(0); }
+    button:disabled { opacity: .7; cursor: not-allowed; }
+    button.ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      box-shadow: none;
+      font-weight: 500;
+    }
+    button.ghost:hover { background: rgba(183,148,246,.1); transform: none; box-shadow: none; }
+    .success { text-align: center; padding: 20px 0 6px; }
+    .check {
+      width: 64px; height: 64px; border-radius: 50%;
+      background: linear-gradient(135deg, #a879ff, #673ac4);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 18px;
+      animation: pop .4s cubic-bezier(.2,1.4,.4,1) both;
+      box-shadow: 0 10px 24px rgba(183,148,246,.4);
+    }
+    @keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .success h2 { font-size: 20px; margin-bottom: 8px; color: var(--text); }
+    .success p { color: var(--muted); font-size: 14px; line-height: 1.55; margin-bottom: 20px; }
+    .hidden { display: none; }
+    .application-number {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 auto 18px;
+      padding: 9px 15px;
+      border: 1px solid rgba(167, 121, 255, .42);
+      border-radius: 999px;
+      background: rgba(142, 92, 230, .14);
+      color: #d9c6ff;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: .03em;
+    }
+    .application-number strong { color: #fff; font-size: 16px; }
+    @media (max-width: 520px) {
+      body { padding: 16px; }
+      .card { padding: 30px 22px 24px; border-radius: 22px; }
+      h1 { font-size: 22px; }
+    }
+
+    .hp-field {
+      position: absolute !important;
+      left: -10000px !important;
+      top: auto !important;
+      width: 1px !important;
+      height: 1px !important;
+      overflow: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div id="form-wrap">
+      <div class="badge">Ваша анкета</div>
+      <h1>Расскажите о себе</h1>
+      <p class="sub">Заполните короткую форму - мы свяжемся с вами</p>
+
+      <form id="form" novalidate autocomplete="off">
+        <div class="field">
+          <label for="name">Ваше имя</label>
+          <input id="name" type="text" placeholder="Как к вам обращаться" autocomplete="name" />
+          <div class="error" id="err-name"></div>
+        </div>
+
+        <div class="field">
+          <label for="age">Ваш возраст</label>
+          <input id="age" type="number" inputmode="numeric" placeholder="Например, 25" min="15" max="35" />
+          <div class="error" id="err-age"></div>
+        </div>
+
+        <div class="field">
+          <label for="exp">Сколько вы знакомы с проектом</label>
+          <select id="exp">
+            <option value="">Выберите вариант</option>
+            <option>Не знаком</option>
+            <option>Менее года</option>
+            <option>1–3 года</option>
+            <option>Более 3 лет</option>
+          </select>
+          <div class="error" id="err-exp"></div>
+        </div>
+
+        <div class="field">
+          <label for="goal">Чем желаете заниматься?</label>
+          <textarea id="goal" placeholder="Опишите, чем хотели бы заниматься"></textarea>
+          <div class="error" id="err-goal"></div>
+        </div>
+
+        <!-- Honeypot: скрытое поле -->
+        <div class="hp-field" aria-hidden="true">
+          <label for="website">Website</label>
+          <input id="website" name="website" type="text" tabindex="-1" autocomplete="off" data-honeypot="1" />
+        </div>
+
+        <!-- Honeypot: время заполнения -->
+        <input type="hidden" id="form-started" value="" />
+
+        <button type="submit" id="submit-btn">Отправить заявку</button>
+        <div class="error" id="err-form" style="text-align:center;margin-top:12px"></div>
+      </form>
+    </div>
+
+    <div id="success" class="success hidden">
+      <div class="check">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none"
+             stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <h2>Спасибо! Заявка отправлена</h2>
+      <div class="application-number" id="application-number">Заявка № <strong>—</strong></div>
+      <p>Мы получили ваши данные и скоро свяжемся с вами.</p>
+      <button type="button" class="ghost" id="again-btn">Заполнить ещё раз</button>
+    </div>
+  </main>
+
+  <script>
+    // URL вашего Discord-вебхука
+    const WEBHOOK_URL = "https://discord.com/api/webhooks/1585323547918864425/3gFGxrh-FsSUUE_sy48rNNvYO3lPRiXhEbQnF5Da2PpisCHfHXDhANMYTnaGAA6ARYtY";
+
+    const COUNTER_NAMESPACE = "elsanketa";
+    const COUNTER_KEY       = "zayavki_v1";
+
+    const MIN_FILL_MS = 5000;
+
+    const form       = document.getElementById("form");
+    const formWrap   = document.getElementById("form-wrap");
+    const success    = document.getElementById("success");
+    const submitBtn  = document.getElementById("submit-btn");
+    const againBtn   = document.getElementById("again-btn");
+    const hpField    = document.getElementById("website");
+    const startedAt  = document.getElementById("form-started");
+    const applicationNumber = document.getElementById("application-number");
+
+    startedAt.value = String(Date.now());
+
+    const showError = (id, msg) => {
+      const el = document.getElementById(id);
+      el.textContent = msg;
+      el.classList.add("show");
+    };
+    const clearErrors = () => {
+      document.querySelectorAll(".error").forEach((e) => {
+        e.textContent = "";
+        e.classList.remove("show");
+      });
+    };
+
+    const fakeSuccess = () => {
+      formWrap.classList.add("hidden");
+      success.classList.remove("hidden");
+    };
+
+    const isBot = () => {
+      if (hpField.value.trim() !== "") {
+        console.warn("[honeypot] сработало скрытое поле");
+        return true;
+      }
+      const elapsed = Date.now() - Number(startedAt.value || 0);
+      if (elapsed < MIN_FILL_MS) {
+        console.warn("[honeypot] слишком быстро:", elapsed, "мс <", MIN_FILL_MS);
+        return true;
+      }
+      return false;
+    };
+
+    async function fetchWithTimeout(url, ms = 3500) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), ms);
+      try {
+        return await fetch(url, { signal: ctrl.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function getNextNumber() {
+      try {
+        const res = await fetchWithTimeout(
+          `https://abacus.jasoncameron.dev/hit/${COUNTER_NAMESPACE}/${COUNTER_KEY}`
+        );
+        if (res.ok) {
+          const data = await res.json();
+          if (typeof data.value === "number") {
+            console.log("[counter] Abacus →", data.value);
+            return data.value;
+          }
+        }
+      } catch (e) {
+        console.warn("[counter] Abacus не ответил:", e.message);
+      }
+
+      try {
+        const res = await fetchWithTimeout(
+          `https://api.counterapi.dev/v1/${COUNTER_NAMESPACE}/${COUNTER_KEY}/up`
+        );
+        if (res.ok) {
+          const data = await res.json();
+          const val = data.value ?? data.count ?? data.data?.value ?? data.data?.count;
+          if (typeof val === "number") {
+            console.log("[counter] CounterAPI →", val);
+            return val;
+          }
+        }
+      } catch (e) {
+        console.warn("[counter] CounterAPI не ответил:", e.message);
+      }
+
+      try {
+        const res = await fetchWithTimeout(
+          `https://api.countapi.xyz/hit/${COUNTER_NAMESPACE}/${COUNTER_KEY}`
+        );
+        if (res.ok) {
+          const data = await res.json();
+          if (typeof data.value === "number") {
+            console.log("[counter] CountAPI →", data.value);
+            return data.value;
+          }
+        }
+      } catch (e) {
+        console.warn("[counter] CountAPI не ответил:", e.message);
+      }
+
+      throw new Error("Все счётчики недоступны");
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearErrors();
+
+      if (isBot()) {
+        fakeSuccess();
+        return;
+      }
+
+      const name = document.getElementById("name").value.trim();
+      const age  = document.getElementById("age").value.trim();
+      const exp  = document.getElementById("exp").value;
+      const goal = document.getElementById("goal").value.trim();
+
+      let ok = true;
+      if (name.length < 2) { showError("err-name", "Введите имя (минимум 2 символа)"); ok = false; }
+      const ageNum = Number(age);
+      if (!age || !Number.isFinite(ageNum) || ageNum < 15 || ageNum > 35) {
+        showError("err-age", "Укажите возраст от 15 до 35"); ok = false;
+      }
+      if (!exp) { showError("err-exp", "Выберите вариант"); ok = false; }
+      if (goal.length < 3) { showError("err-goal", "Опишите, чем хотите заниматься"); ok = false; }
+      if (!ok) return;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Отправляем...";
+
+      let number = "—";
+      try {
+        number = await getNextNumber();
+      } catch (err) {
+        console.error("[counter] Не удалось получить номер:", err);
+      }
+
+      const payload = {
+        username: "Анкета",
+        embeds: [
+          {
+            title: `Заявка №${number}`,
+            color: 0xA879FF,
+            fields: [
+              { name: "👤 Имя", value: name.slice(0, 256), inline: true },
+              { name: "🎂 Возраст", value: String(age).slice(0, 16), inline: true },
+              { name: "📊 Знакомство с проектом", value: exp.slice(0, 256), inline: false },
+              { name: "🎯 Чем желает заниматься", value: goal.slice(0, 1000), inline: false }
+            ],
+            timestamp: new Date().toISOString(),
+            footer: { text: "Заявка с сайта-анкеты" }
+          }
+        ]
+      };
+
+      try {
+        const res = await fetch(WEBHOOK_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const txt = await res.text().catch(() => "");
+          throw new Error("Discord: " + res.status + " " + txt);
+        }
+
+        applicationNumber.innerHTML = 'Заявка № <strong>' + number + '</strong>';
+        formWrap.classList.add("hidden");
+        success.classList.remove("hidden");
+      } catch (err) {
+        console.error(err);
+        showError("err-form", "Не удалось отправить заявку. Попробуйте ещё раз.");
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Отправить заявку";
+      }
+    });
+
+    againBtn.addEventListener("click", () => {
+      form.reset();
+      clearErrors();
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Отправить заявку";
+      startedAt.value = String(Date.now());
+      applicationNumber.innerHTML = 'Заявка № <strong>—</strong>';
+      success.classList.add("hidden");
+      formWrap.classList.remove("hidden");
+    });
+  </script>
+</body>
+</html>
